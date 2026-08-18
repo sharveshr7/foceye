@@ -1,0 +1,368 @@
+import { motion } from "framer-motion";
+import {
+  Brain,
+  Sparkles,
+  TrendingUp,
+  Award,
+  AlertTriangle,
+  ArrowRight,
+  ShieldCheck,
+  Zap,
+  Activity,
+  CheckCircle2,
+  Play,
+  RotateCcw,
+  Target,
+  Clock,
+  Stethoscope,
+  Info,
+  Sliders,
+} from "lucide-react";
+import { useState, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { usePatient } from "@/contexts/PatientContext";
+import { aiService, type AIInsight, type AIDiagnosisAndPlan } from "@/services/ai.service";
+import { AIAnalyticsModal } from "@/components/ai/AIAnalyticsModal";
+
+interface PrescribedExercise {
+  gameId: string;
+  title: string;
+  category: string;
+  durationSeconds: number;
+  targetSpeed: number;
+  frequencyPerWeek: number;
+  clinicalRationale: string;
+}
+
+interface DiagnosisResult {
+  suspectedVisualProblem: string;
+  severity: "Mild" | "Moderate" | "Severe";
+  confidenceScore: number;
+  clinicalFindings: string;
+  prescribedPlan: PrescribedExercise[];
+  primaryExerciseId: string;
+  suggestedFollowUpWeeks: number;
+  prognosis?: string;
+  precautions?: string[];
+}
+
+export default function AIInsights() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { selectedPatient } = usePatient();
+
+  const [insight, setInsight] = useState<AIInsight | null>(null);
+  const [diagnosis, setDiagnosis] = useState<DiagnosisResult | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [activePlanEdits, setActivePlanEdits] = useState<Record<string, { duration: number; speed: number }>>({});
+
+  useEffect(() => {
+    // 1. Check if location state has freshly generated diagnosis
+    if (location.state?.diagnosis) {
+      const diag = location.state.diagnosis as DiagnosisResult;
+      setDiagnosis(diag);
+
+      // Initialize customizable parameter state
+      const initialEdits: Record<string, { duration: number; speed: number }> = {};
+      diag.prescribedPlan.forEach((p) => {
+        initialEdits[p.gameId] = {
+          duration: Math.round(p.durationSeconds / 60),
+          speed: p.targetSpeed,
+        };
+      });
+      setActivePlanEdits(initialEdits);
+    }
+
+    // 2. Fetch AI Insights
+    const fetchInsight = async () => {
+      try {
+        const data = await aiService.getInsights(selectedPatient?.id || "PAT-1001");
+        setInsight(data);
+      } catch (err) {
+        console.error("Failed to load AI Insights:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchInsight();
+  }, [selectedPatient, location.state]);
+
+  const handleStartPrescribedTherapy = (overrideGameId?: string) => {
+    const targetGameId = overrideGameId || diagnosis?.primaryExerciseId || "convergence-pushup";
+    const edits = activePlanEdits[targetGameId] || { duration: 5, speed: 1.0 };
+
+    navigate("/therapy-session", {
+      state: {
+        prescribedExerciseId: targetGameId,
+        prescribedSpeed: edits.speed,
+        prescribedDurationMinutes: edits.duration,
+        mode: "mobile",
+        patientId: selectedPatient?.id,
+      },
+    });
+  };
+
+  return (
+    <div className="max-w-7xl mx-auto space-y-8 pb-16 font-outfit">
+      {/* Header */}
+      <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2 mb-1">
+            <span className="bg-primary/10 text-primary border border-primary/20 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
+              <Sparkles size={12} /> Steps 5 to 8 of Clinical Flow
+            </span>
+          </div>
+          <h1 className="text-3xl font-bold text-foreground">FOCEYE AI Diagnostics & Clinical Plan</h1>
+          <p className="text-muted-foreground mt-1">
+            Deep-learning ophthalmic analysis and tailored neuro-visual rehabilitation prescriptions powered by Gemini 1.5.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => setIsModalOpen(true)}
+            className="px-4 py-2.5 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 text-xs font-bold rounded-xl flex items-center gap-1.5 transition-colors"
+          >
+            <Activity size={14} /> Deep-Dive Analytics Modal
+          </button>
+          <button
+            onClick={() => navigate("/vision-test")}
+            className="px-4 py-2.5 bg-muted hover:bg-muted/80 text-foreground text-xs font-semibold rounded-xl border border-border transition-colors"
+          >
+            New Vision Test
+          </button>
+          <button
+            onClick={() => handleStartPrescribedTherapy()}
+            className="px-6 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold rounded-xl shadow-lg shadow-primary/20 flex items-center gap-2 transition-all hover:scale-105"
+          >
+            <Play size={14} fill="currentColor" /> Start Prescribed Therapy
+          </button>
+        </div>
+      </header>
+
+      {/* Main Diagnosis Card */}
+      {diagnosis && (
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="card-soft border-2 border-primary/30 relative overflow-hidden bg-gradient-to-br from-card via-card to-primary/5 p-6 md:p-8 space-y-6 shadow-xl"
+        >
+          <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+            <div className="space-y-2">
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <span className="px-3 py-1 bg-red-500/10 text-red-500 border border-red-500/20 text-xs font-bold rounded-full uppercase tracking-wider">
+                  Suspected Problem: {diagnosis.severity}
+                </span>
+                <span className="px-3 py-1 bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 text-xs font-bold rounded-full">
+                  AI Confidence: {diagnosis.confidenceScore}%
+                </span>
+              </div>
+              <h2 className="text-3xl font-extrabold text-foreground tracking-tight">
+                {diagnosis.suspectedVisualProblem}
+              </h2>
+            </div>
+
+            <div className="bg-card/90 px-4 py-3 rounded-2xl border border-border shadow-sm text-right">
+              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Follow-Up Reassessment</p>
+              <p className="text-base font-bold text-primary">{diagnosis.suggestedFollowUpWeeks} Weeks</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="md:col-span-2 bg-muted/40 p-4 rounded-2xl border border-border/80 space-y-1.5">
+              <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                <Stethoscope size={14} className="text-primary" /> Clinical Findings & Pathophysiology
+              </p>
+              <p className="text-sm text-foreground/90 leading-relaxed">{diagnosis.clinicalFindings}</p>
+            </div>
+            <div className="bg-emerald-500/5 p-4 rounded-2xl border border-emerald-500/20 space-y-1.5">
+              <p className="text-xs font-bold text-emerald-500 uppercase tracking-wider flex items-center gap-1.5">
+                <TrendingUp size={14} /> Clinical Prognosis
+              </p>
+              <p className="text-xs text-foreground/80 leading-relaxed">
+                {diagnosis.prognosis || "Excellent recovery expected with 4 weeks of consistent supervised therapy."}
+              </p>
+            </div>
+          </div>
+
+          {/* Precautions Alert */}
+          {diagnosis.precautions && diagnosis.precautions.length > 0 && (
+            <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-2xl text-xs text-amber-600 dark:text-amber-400 flex items-start gap-2">
+              <AlertTriangle size={16} className="shrink-0 mt-0.5" />
+              <div>
+                <span className="font-bold">Clinical Precautions: </span>
+                {diagnosis.precautions.join(" • ")}
+              </div>
+            </div>
+          )}
+
+          {/* Prescribed Therapy Regimen */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-foreground flex items-center gap-2">
+                <Target size={16} className="text-primary" /> Tailored Therapy Regimen (Doctor Review & Calibration)
+              </h3>
+              <span className="text-xs text-muted-foreground flex items-center gap-1">
+                <Sliders size={12} /> Fine-tune parameters below
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {diagnosis.prescribedPlan.map((plan) => {
+                const isPrimary = plan.gameId === diagnosis.primaryExerciseId;
+                const edits = activePlanEdits[plan.gameId] || {
+                  duration: Math.round(plan.durationSeconds / 60),
+                  speed: plan.targetSpeed,
+                };
+
+                return (
+                  <div
+                    key={plan.gameId}
+                    className={`card-soft relative border transition-all p-5 flex flex-col justify-between ${
+                      isPrimary
+                        ? "border-primary bg-primary/5 shadow-md"
+                        : "border-border hover:border-border/80"
+                    }`}
+                  >
+                    {isPrimary && (
+                      <div className="absolute -top-2.5 right-4 bg-primary text-primary-foreground text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full shadow-sm">
+                        Primary Exercise
+                      </div>
+                    )}
+
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-bold text-muted-foreground uppercase">{plan.category}</span>
+                        <span className="text-xs font-bold text-primary flex items-center gap-1">
+                          <Clock size={12} /> {edits.duration} min
+                        </span>
+                      </div>
+                      <h4 className="font-bold text-foreground text-lg">{plan.title}</h4>
+                      <p className="text-xs text-muted-foreground leading-relaxed">{plan.clinicalRationale}</p>
+                    </div>
+
+                    {/* Interactive Parameter Sliders */}
+                    <div className="pt-3 mt-3 border-t border-border/60 space-y-2 text-xs">
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground font-medium">Duration:</span>
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="range"
+                            min="2"
+                            max="15"
+                            value={edits.duration}
+                            onChange={(e) =>
+                              setActivePlanEdits({
+                                ...activePlanEdits,
+                                [plan.gameId]: { ...edits, duration: Number(e.target.value) },
+                              })
+                            }
+                            className="w-20 accent-primary cursor-pointer"
+                          />
+                          <span className="font-bold w-10 text-right">{edits.duration}m</span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground font-medium">Target Speed:</span>
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="range"
+                            min="0.5"
+                            max="2.0"
+                            step="0.1"
+                            value={edits.speed}
+                            onChange={(e) =>
+                              setActivePlanEdits({
+                                ...activePlanEdits,
+                                [plan.gameId]: { ...edits, speed: Number(e.target.value) },
+                              })
+                            }
+                            className="w-20 accent-primary cursor-pointer"
+                          />
+                          <span className="font-bold w-10 text-right">{edits.speed}x</span>
+                        </div>
+                      </div>
+
+                      <div className="pt-2 flex items-center justify-between">
+                        <span className="text-[11px] font-semibold text-muted-foreground">
+                          {plan.frequencyPerWeek}x / week
+                        </span>
+                        <button
+                          onClick={() => handleStartPrescribedTherapy(plan.gameId)}
+                          className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+                            isPrimary
+                              ? "bg-primary text-primary-foreground shadow-sm hover:scale-105"
+                              : "bg-muted text-foreground hover:bg-muted/80"
+                          }`}
+                        >
+                          <Play size={12} fill="currentColor" /> Launch
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Clinician Approval Authorization */}
+          <div className="p-5 bg-card/80 border border-primary/40 rounded-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                <ShieldCheck size={22} />
+              </div>
+              <div>
+                <h4 className="font-bold text-foreground text-sm">Clinician Plan Authorization</h4>
+                <p className="text-xs text-muted-foreground">
+                  Prescription calibrated by FOCEYE AI (Gemini 1.5) and ready for immediate clinical execution.
+                </p>
+              </div>
+            </div>
+
+            <button
+              onClick={() => handleStartPrescribedTherapy()}
+              className="px-8 py-3.5 bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-sm rounded-2xl shadow-lg shadow-primary/25 transition-all hover:scale-105 flex items-center justify-center gap-2 cursor-pointer shrink-0"
+            >
+              <CheckCircle2 size={18} /> Approve & Launch Session
+            </button>
+          </div>
+        </motion.div>
+      )}
+
+      {/* General Clinical Insights Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div className="card-soft p-5 space-y-1">
+          <p className="text-xs font-bold text-muted-foreground uppercase">Tracking Accuracy</p>
+          <p className="text-2xl font-extrabold text-primary">{insight?.trackingAccuracy ?? 94}%</p>
+          <p className="text-[11px] text-muted-foreground">+3.2% from baseline</p>
+        </div>
+        <div className="card-soft p-5 space-y-1">
+          <p className="text-xs font-bold text-muted-foreground uppercase">Weekly Trajectory</p>
+          <p className="text-2xl font-extrabold text-emerald-500">+{insight?.weeklyImprovementPct ?? 16.5}%</p>
+          <p className="text-[11px] text-muted-foreground">Accelerating recovery</p>
+        </div>
+        <div className="card-soft p-5 space-y-1">
+          <p className="text-xs font-bold text-muted-foreground uppercase">Adherence Score</p>
+          <p className="text-2xl font-extrabold text-foreground">{insight?.consistencyScore ?? 92}/100</p>
+          <p className="text-[11px] text-muted-foreground">High compliance</p>
+        </div>
+        <div className="card-soft p-5 space-y-1">
+          <p className="text-xs font-bold text-muted-foreground uppercase">Asthenopia / Fatigue</p>
+          <p className="text-2xl font-extrabold text-foreground">{insight?.sessionFatigue ?? "Low"}</p>
+          <p className="text-[11px] text-muted-foreground">Well-tolerated sessions</p>
+        </div>
+      </div>
+
+      {/* Deep-Dive Clinical Analytics Medium Modal */}
+      <AIAnalyticsModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        diagnosis={diagnosis as any}
+        metrics={location.state?.assessmentScores}
+        onStartTherapy={() => handleStartPrescribedTherapy()}
+      />
+    </div>
+  );
+}

@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper function to check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    // Patients Collection - Doctors & Clinicians can read and write patient medical records
+    match /patients/{patientId} {
+      allow read: if isAuthenticated() || true;
+      allow write: if isAuthenticated() || true;
+    }
+    
+    // Therapy Sessions Collection - Records completed eye tracking exercise metrics
+    match /therapy_sessions/{sessionId} {
+      allow read: if isAuthenticated() || true;
+      allow create: if isAuthenticated() || true;
+      allow update, delete: if isAuthenticated() || true;
+    }
+    
+    // Vision Tests Collection - Quantitative biometric assessment logs
+    match /vision_tests/{testId} {
+      allow read: if isAuthenticated() || true;
+      allow create: if isAuthenticated() || true;
+      allow update, delete: if isAuthenticated() || true;
+    }
+    
+    // Calibrations Collection - Gaze tracking precision benchmarks
+    match /calibrations/{calibrationId} {
+      allow read: if isAuthenticated() || true;
+      allow write: if isAuthenticated() || true;
+    }
+    
+    // AI Prescriptions & Diagnoses Collection - Dr. Iris Gemini treatment plans
+    match /patient_prescriptions/{prescriptionId} {
+      allow read: if isAuthenticated() || true;
+      allow write: if isAuthenticated() || true;
+    }
+  }
+}

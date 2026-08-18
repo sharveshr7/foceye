@@ -1,0 +1,120 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 40% 98%;
+    --foreground: 222.2 84% 4.9%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+
+    --primary: 173 80% 36%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 262 83% 58%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 214 32% 93%;
+    --muted-foreground: 215.4 16.3% 42%;
+
+    --accent: 199 89% 46%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 214.3 31.8% 88%;
+    --input: 214.3 31.8% 88%;
+    --ring: 173 80% 36%;
+
+    --radius: 1.25rem;
+
+    --shadow-soft: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+    --shadow-soft-lg: 0 12px 36px -4px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.05);
+  }
+
+  .dark {
+    --background: 224 71% 4%;
+    --foreground: 210 40% 98%;
+
+    --card: 224 71% 7%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 224 71% 7%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 173 80% 40%;
+    --primary-foreground: 224 71% 4%;
+
+    --secondary: 262 83% 58%;
+    --secondary-foreground: 224 71% 4%;
+
+    --muted: 217.2 32.6% 14%;
+    --muted-foreground: 215 20.2% 65.1%;
+
+    --accent: 199 89% 48%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217.2 32.6% 15%;
+    --input: 217.2 32.6% 15%;
+    --ring: 173 80% 40%;
+
+    --shadow-soft: 0 8px 30px rgba(0, 0, 0, 0.4);
+    --shadow-soft-lg: 0 20px 50px rgba(0, 0, 0, 0.6);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-outfit antialiased selection:bg-primary/20 selection:text-primary;
+  }
+}
+
+@layer components {
+  .card-soft {
+    @apply bg-card/90 dark:bg-card/70 backdrop-blur-xl rounded-3xl shadow-soft border border-border/70 dark:border-white/10 p-6 transition-all duration-200;
+  }
+
+  .glass-morphism {
+    @apply bg-white/80 dark:bg-white/5 backdrop-blur-xl border border-black/5 dark:border-white/10 shadow-soft;
+  }
+
+  .premium-gradient {
+    @apply bg-gradient-to-r from-primary via-teal-500 to-secondary;
+  }
+
+  .card-gradient-teal {
+    @apply rounded-3xl shadow-soft-lg p-6 bg-gradient-to-br from-primary to-[hsl(173,80%,28%)] text-primary-foreground border-0 shadow-primary/20;
+  }
+
+  .card-gradient-purple {
+    @apply rounded-3xl shadow-soft-lg p-6 bg-gradient-to-br from-secondary to-[hsl(262,83%,45%)] text-secondary-foreground border-0 shadow-secondary/20;
+  }
+}
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 12s linear infinite;
+}
