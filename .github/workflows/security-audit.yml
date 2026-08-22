@@ -1,0 +1,61 @@
+name: 🛡️ FOCEYE Security Audit & Quality Gates
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  security-and-typecheck:
+    name: 🔒 Static Security & Type Safety Audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: ⚙️ Setup Node.js 20.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+
+      # --- Backend Verification ---
+      - name: 📦 Install Backend Dependencies
+        working-directory: backend
+        run: npm ci
+
+      - name: 🔍 Backend TypeScript Type Check
+        working-directory: backend
+        run: npm run lint
+
+      - name: 🛡️ Run Pre-Flight Security Configuration Audit
+        working-directory: backend
+        run: npx ts-node src/scripts/verify-security-config.ts
+        env:
+          NODE_ENV: development
+          DEVICE_AUTH_SECRET: foceye_ci_cd_test_hardware_secret_key_32chars_long
+
+      # --- Frontend Verification ---
+      - name: 📦 Install Frontend Dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: 🧪 Run Frontend Automated Test Suite
+        working-directory: frontend
+        run: npm test
+
+      - name: 🏗️ Verify Frontend Production Bundle Build
+        working-directory: frontend
+        run: npm run build
+
+      # --- Firestore Rules Validation ---
+      - name: 🔥 Verify Firestore Rules Syntax & Permission Boundaries
+        run: |
+          echo "Scanning firestore.rules for permissive bypasses..."
+          if grep -E "(allow\s+read,\s*write\s*:\s*if\s+true|allow\s+read\s*:\s*if\s+true|allow\s+write\s*:\s*if\s+true|\|\|\s*true)" firestore.rules; then
+            echo "❌ CRITICAL SECURITY ERROR: Permissive bypass detected in firestore.rules!"
+            exit 1
+          fi
+          echo "✅ firestore.rules verification passed with zero permissive bypasses."

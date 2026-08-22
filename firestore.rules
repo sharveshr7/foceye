@@ -1,0 +1,78 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ------------------------------------------------------------------------
+    // AUTHENTICATION & ROLE-BASED ACCESS CONTROL (RBAC) HELPERS
+    // ------------------------------------------------------------------------
+
+    // Verify user is authenticated with a valid Firebase Auth session
+    function isAuthenticated() {
+      return request.auth != null && request.auth.uid != null;
+    }
+
+    // Verify user possesses verified clinician or administrator credentials/claims
+    function isClinician() {
+      return isAuthenticated() && (
+        request.auth.token.role in ['clinician', 'admin', 'doctor'] ||
+        request.auth.token.admin == true ||
+        request.auth.token.clinician == true
+      );
+    }
+
+    // ------------------------------------------------------------------------
+    // PROTECTED CLINICAL COLLECTIONS (HIPAA / GDPR COMPLIANT PHI)
+    // ------------------------------------------------------------------------
+
+    // Patients Collection - Clinical demographics, acuity baselines & medical history
+    match /patients/{patientId} {
+      allow read, write: if isClinician();
+
+      // Recursive sub-collections (e.g. medical records, notes, prescriptions)
+      match /{subcollection=**} {
+        allow read, write: if isClinician();
+      }
+    }
+
+    // Therapy Sessions Collection - Eye-tracking telemetry, heatmaps & exercise scores
+    match /therapy_sessions/{sessionId} {
+      allow read, create, update, delete: if isClinician();
+
+      match /{subcollection=**} {
+        allow read, write: if isClinician();
+      }
+    }
+
+    // Vision Tests Collection - 5-step precision visual assessments & acuity logs
+    match /vision_tests/{testId} {
+      allow read, create, update, delete: if isClinician();
+
+      match /{subcollection=**} {
+        allow read, write: if isClinician();
+      }
+    }
+
+    // Calibrations Collection - 9-point pupil calibration & gaze precision matrices
+    match /calibrations/{calibrationId} {
+      allow read, write: if isClinician();
+
+      match /{subcollection=**} {
+        allow read, write: if isClinician();
+      }
+    }
+
+    // AI Prescriptions & Diagnoses Collection - Dr. Iris / Gemini clinical regimens
+    match /patient_prescriptions/{prescriptionId} {
+      allow read, write: if isClinician();
+
+      match /{subcollection=**} {
+        allow read, write: if isClinician();
+      }
+    }
+
+    // Global Catch-all: Explicitly reject unmapped documents and unauthenticated traffic
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

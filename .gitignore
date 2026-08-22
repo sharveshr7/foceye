@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# Environment files and local databases
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite
+*.sqlite3
+
+# Coverage and logs
+.coverage
+coverage/
+htmlcov/
+logs/
+*.log
+
+# IDE, System and Agent Artifacts
+.artifacts/
+.agents/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# JavaScript build and dependency output
+node_modules/
+dist/
