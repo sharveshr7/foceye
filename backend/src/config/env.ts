@@ -4,14 +4,10 @@ dotenv.config();
 export const config = {
   port: Number(process.env.PORT) || 5001,
   nodeEnv: process.env.NODE_ENV || "development",
-<<<<<<< HEAD
   corsOrigins: (
     process.env.CORS_ORIGIN ||
     "http://localhost:5000,http://localhost:5173,http://localhost:8080,https://foceye-2546c.web.app,https://foceye-2546c.firebaseapp.com"
   )
-=======
-  corsOrigins: (process.env.CORS_ORIGIN || "http://localhost:5000,http://localhost:5173,http://localhost:8080")
->>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
     .split(",")
     .map((o) => o.trim()),
 
