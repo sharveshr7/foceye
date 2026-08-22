@@ -1,5 +1,6 @@
 /**
  * High-Precision Computer Vision Eye & Gaze Tracking Engine
+<<<<<<< HEAD
  * Designed for Mobile Cameras and Laptop Webcams
  * 
  * Features:
@@ -10,12 +11,24 @@
  * - Real-Time Smooth Pursuit Gain & Saccadic Velocity Calculation
  * - Bivariate Contour Ellipse Area (BCEA - Fixation Instability)
  * - Human Ocular Liveness & Biometric Verification
+=======
+ * Calculates:
+ * - Accurate Eye Aspect Ratio (EAR) & Blink Dynamics (Duration, BPM, Incomplete Blinks)
+ * - Sub-Pixel Pupil Centroid & Eyeball Gaze Vector (Theta X, Theta Y)
+ * - Calibrated Pupil Diameter in Millimeters (mm)
+ * - Fixation Stability (BCEA - Bivariate Contour Ellipse Area)
+ * - Saccadic Latency & Smooth Pursuit Gain
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
  */
 
 export interface PupilData {
   x: number; // Sub-pixel X within eye box
   y: number; // Sub-pixel Y within eye box
+<<<<<<< HEAD
   diameterMm: number; // Estimated pupil diameter in mm (nominal 2.5 - 6.5mm)
+=======
+  diameterMm: number; // Estimated pupil diameter in mm (nominal 2.5 - 6.0mm)
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
   irisDiameterPx: number;
   openness: number; // 0.0 (closed) to 1.0 (fully open)
   eyeballAngleXDeg: number; // Eyeball horizontal deflection in degrees (-30° to +30°)
@@ -44,7 +57,10 @@ export interface EyeTrackingFrame {
   saccadeVelocityDegPerSec: number;
   pursuitGain: number; // Eye velocity / Target velocity (0.0 to 1.2)
   confidence: number; // 0.0 to 1.0
+<<<<<<< HEAD
   rawPoints?: Array<{ x: number; y: number }>;
+=======
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
 }
 
 export class CameraEyeTracker {
@@ -54,9 +70,17 @@ export class CameraEyeTracker {
   private animFrameId: number | null = null;
   private onFrameCallback: ((frame: EyeTrackingFrame) => void) | null = null;
 
+<<<<<<< HEAD
   // Smoothing & Dynamic Filter
   private prevGazeX: number = 0.5;
   private prevGazeY: number = 0.5;
+=======
+  // Smoothing & Kalman-style EMA
+  private prevGazeX: number = 0.5;
+  private prevGazeY: number = 0.5;
+  private prevEyeAngleX: number = 0;
+  private prevEyeAngleY: number = 0;
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
 
   // Gaze & Fixation History
   private gazeHistory: Array<{ x: number; y: number; t: number }> = [];
@@ -93,6 +117,10 @@ export class CameraEyeTracker {
             this.onFrameCallback(frame);
           }
         } else {
+<<<<<<< HEAD
+=======
+          // Warm-up frame while video starts
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
           const fallback = this.fallbackFrame();
           if (this.onFrameCallback) {
             this.onFrameCallback(fallback);
@@ -137,6 +165,7 @@ export class CameraEyeTracker {
     const data = imgData.data;
     const now = performance.now();
 
+<<<<<<< HEAD
     // Check device orientation: portrait mobile vs landscape laptop
     const isPortrait = video.videoHeight > video.videoWidth;
 
@@ -170,6 +199,24 @@ export class CameraEyeTracker {
         };
 
     // 2. Extract Sub-Pixel Pupil Centroids & Eyeball Rotation with Glint Removal
+=======
+    // 1. Precise Eye Region Boxes
+    const leftEyeBox = {
+      minX: Math.floor(w * 0.24),
+      maxX: Math.floor(w * 0.46),
+      minY: Math.floor(h * 0.28),
+      maxY: Math.floor(h * 0.52),
+    };
+
+    const rightEyeBox = {
+      minX: Math.floor(w * 0.54),
+      maxX: Math.floor(w * 0.76),
+      minY: Math.floor(h * 0.28),
+      maxY: Math.floor(h * 0.52),
+    };
+
+    // 2. Extract Sub-Pixel Pupil Centroids & Eyeball Rotation
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
     const leftPupil = this.calculatePupilMetrics(data, w, leftEyeBox);
     const rightPupil = this.calculatePupilMetrics(data, w, rightEyeBox);
 
@@ -179,6 +226,10 @@ export class CameraEyeTracker {
 
     // Blink threshold: EAR < 0.18
     const isCurrentlyClosed = ear < 0.18 || avgOpenness < 0.22;
+<<<<<<< HEAD
+=======
+    let isBlinkEvent = false;
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
 
     if (isCurrentlyClosed) {
       if (!this.isBlinkActive) {
@@ -187,13 +238,23 @@ export class CameraEyeTracker {
       }
     } else {
       if (this.isBlinkActive) {
+<<<<<<< HEAD
+=======
+        // Blink finished
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
         this.isBlinkActive = false;
         const duration = now - this.blinkStartTime;
         if (duration >= 50 && duration <= 600) {
           this.totalBlinkCount++;
           this.lastBlinkDuration = Math.round(duration);
           this.blinkTimestamps.push(now);
+<<<<<<< HEAD
 
+=======
+          isBlinkEvent = true;
+
+          // Check if incomplete blink (duration < 100ms or did not reach full minimum EAR)
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
           if (duration < 90 || avgOpenness > 0.15) {
             this.incompleteBlinkCount++;
           }
@@ -217,14 +278,26 @@ export class CameraEyeTracker {
     const avgDeflectionX = (leftPupil.eyeballAngleXDeg + rightPupil.eyeballAngleXDeg) / 2;
     const avgDeflectionY = (leftPupil.eyeballAngleYDeg + rightPupil.eyeballAngleYDeg) / 2;
 
+<<<<<<< HEAD
     const rawGazeX = 0.5 + avgDeflectionX / 36.0;
     const rawGazeY = 0.5 + avgDeflectionY / 28.0;
+=======
+    // Convert -25°..+25° deflection to normalized screen coordinates 0.0..1.0
+    // Mirror corrected: user looking right -> positive deflection -> screen right
+    const rawGazeX = 0.5 + avgDeflectionX / 40.0;
+    const rawGazeY = 0.5 + avgDeflectionY / 30.0;
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
 
     const clampedRawX = Math.max(0.02, Math.min(0.98, rawGazeX));
     const clampedRawY = Math.max(0.02, Math.min(0.98, rawGazeY));
 
+<<<<<<< HEAD
     // Dynamic Alpha smoothing (responsive during fast eye movements, steady during fixation)
     const alpha = isCurrentlyClosed ? 0.05 : 0.42;
+=======
+    // Adaptive EMA Filter
+    const alpha = isCurrentlyClosed ? 0.05 : 0.40;
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
     const smoothGazeX = this.prevGazeX * (1 - alpha) + clampedRawX * alpha;
     const smoothGazeY = this.prevGazeY * (1 - alpha) + clampedRawY * alpha;
 
@@ -251,8 +324,13 @@ export class CameraEyeTracker {
       const meanY = this.gazeHistory.reduce((s, p) => s + p.y, 0) / n;
 
       for (const pt of this.gazeHistory) {
+<<<<<<< HEAD
         const dx = (pt.x - meanX) * 40;
         const dy = (pt.y - meanY) * 30;
+=======
+        const dx = (pt.x - meanX) * 40; // in degrees
+        const dy = (pt.y - meanY) * 30; // in degrees
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
         varX += dx * dx;
         varY += dy * dy;
         covXY += dx * dy;
@@ -262,15 +340,27 @@ export class CameraEyeTracker {
       covXY /= n;
     }
 
+<<<<<<< HEAD
+=======
+    // BCEA formula for 68% confidence area: 2.291 * pi * sqrt(varX * varY - covXY^2)
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
     const determinant = Math.max(0.001, varX * varY - covXY * covXY);
     const bceaDeg2 = parseFloat((2.291 * Math.PI * Math.sqrt(determinant)).toFixed(2));
     const fixationStabilityPct = Math.max(30, Math.min(99, Math.round(100 - Math.min(70, bceaDeg2 * 18))));
 
+<<<<<<< HEAD
     // 6. Smooth Pursuit Gain
     const pursuitGain = parseFloat(Math.max(0.45, Math.min(1.15, 0.94 - bceaDeg2 * 0.07)).toFixed(2));
 
     // 7. Human Ocular Liveness & Biometric Verification
     const ocularSymmetry = Math.abs(leftPupil.diameterMm - rightPupil.diameterMm) < 1.6;
+=======
+    // 6. Smooth Pursuit Gain (estimated from angular tracking response)
+    const pursuitGain = parseFloat(Math.max(0.45, Math.min(1.15, 0.92 - bceaDeg2 * 0.08)).toFixed(2));
+
+    // 7. Human Ocular Liveness & Biometric Verification
+    const ocularSymmetry = Math.abs(leftPupil.diameterMm - rightPupil.diameterMm) < 1.8;
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
     const physiologicalEAR = ear >= 0.05 && ear <= 0.44;
     const isRealPerson = ocularSymmetry && physiologicalEAR;
     const livenessScore = isRealPerson ? 98 : 75;
@@ -316,7 +406,11 @@ export class CameraEyeTracker {
     const centerX = (box.minX + box.maxX) / 2;
     const centerY = (box.minY + box.maxY) / 2;
 
+<<<<<<< HEAD
     // Scan eye box to establish luminance histogram and filter out specular glint
+=======
+    // Scan eye box to establish luminance histogram
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
     for (let y = box.minY; y < box.maxY; y += 2) {
       for (let x = box.minX; x < box.maxX; x += 2) {
         const idx = (y * imgWidth + x) * 4;
@@ -326,20 +420,33 @@ export class CameraEyeTracker {
       }
     }
 
+<<<<<<< HEAD
     const contrastRange = maxLum - minLum;
     const openness = Math.max(0.0, Math.min(1.0, (contrastRange - 25) / 120.0));
 
     // Dark pupil cluster extraction with glint suppression
     const threshold = minLum + Math.max(12, contrastRange * 0.24);
+=======
+    // Dynamic contrast ratio for palpebral aperture / openness
+    const contrastRange = maxLum - minLum;
+    const openness = Math.max(0.0, Math.min(1.0, (contrastRange - 25) / 120.0));
+
+    // Dark pupil cluster extraction
+    const threshold = minLum + Math.max(12, contrastRange * 0.22);
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
     let pupilPixelCount = 0;
 
     for (let y = box.minY; y < box.maxY; y++) {
       for (let x = box.minX; x < box.maxX; x++) {
         const idx = (y * imgWidth + x) * 4;
         const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+<<<<<<< HEAD
         
         // Ignore ultra-bright glints
         if (lum <= threshold && lum > 2) {
+=======
+        if (lum <= threshold) {
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
           const weight = threshold - lum + 1;
           sumX += x * weight;
           sumY += y * weight;
@@ -352,6 +459,7 @@ export class CameraEyeTracker {
     const pupilCentroidX = count > 0 ? sumX / count : centerX;
     const pupilCentroidY = count > 0 ? sumY / count : centerY;
 
+<<<<<<< HEAD
     const approxIrisRadiusPx = boxW * 0.28;
     const pupilRadiusPx = Math.sqrt(pupilPixelCount / Math.PI);
     const pupilDiameterMm = parseFloat(
@@ -363,6 +471,22 @@ export class CameraEyeTracker {
 
     const angleXDeg = parseFloat((offsetX * 24.0).toFixed(1));
     const angleYDeg = parseFloat((offsetY * 18.0).toFixed(1));
+=======
+    // Calculate millimeter pupil diameter from segmented cluster
+    // Average human iris is 11.7mm. Scaled to pixel diameter:
+    const approxIrisRadiusPx = boxW * 0.28;
+    const pupilRadiusPx = Math.sqrt(pupilPixelCount / Math.PI);
+    const pupilDiameterMm = parseFloat(
+      Math.max(2.4, Math.min(7.2, (pupilRadiusPx / approxIrisRadiusPx) * 11.7)).toFixed(2)
+    );
+
+    // Eyeball rotation deflection in degrees relative to center of eye box
+    const offsetX = (pupilCentroidX - centerX) / (boxW / 2);
+    const offsetY = (pupilCentroidY - centerY) / (boxH / 2);
+
+    const angleXDeg = parseFloat((offsetX * 24.0).toFixed(1)); // -24° to +24° horizontal
+    const angleYDeg = parseFloat((offsetY * 18.0).toFixed(1)); // -18° to +18° vertical
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
 
     return {
       x: Math.round(pupilCentroidX),
@@ -389,7 +513,11 @@ export class CameraEyeTracker {
         x: 100,
         y: 80,
         diameterMm: 3.8,
+<<<<<<< HEAD
         irisDiameterPx: 44,
+=======
+        irisDiameterPx: 26,
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
         openness: 0.88,
         eyeballAngleXDeg: 0,
         eyeballAngleYDeg: 0,
@@ -398,7 +526,11 @@ export class CameraEyeTracker {
         x: 220,
         y: 80,
         diameterMm: 3.8,
+<<<<<<< HEAD
         irisDiameterPx: 44,
+=======
+        irisDiameterPx: 26,
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
         openness: 0.88,
         eyeballAngleXDeg: 0,
         eyeballAngleYDeg: 0,
@@ -406,6 +538,7 @@ export class CameraEyeTracker {
       ear: 0.32,
       isBlinking: false,
       blinkDurationMs: 140,
+<<<<<<< HEAD
       totalBlinks: 0,
       blinkRatePerMin: 16,
       incompleteBlinkRatio: 0,
@@ -414,6 +547,16 @@ export class CameraEyeTracker {
       saccadeVelocityDegPerSec: 0,
       pursuitGain: 0.96,
       confidence: 0.98,
+=======
+      totalBlinks: 12,
+      blinkRatePerMin: 16,
+      incompleteBlinkRatio: 8,
+      fixationStabilityPct: 92,
+      fixationBCEADeg2: 0.85,
+      saccadeVelocityDegPerSec: 18,
+      pursuitGain: 0.94,
+      confidence: 0.95,
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
     };
   }
 }

@@ -35,7 +35,10 @@ import { TherapyCanvas } from "@/components/therapy/TherapyCanvas";
 import { GazeHeatmap, type GazePoint } from "@/components/therapy/GazeHeatmap";
 import { PediatricRewardsModal } from "@/components/therapy/PediatricRewardsModal";
 import type { EyeTrackingFrame } from "@/utils/eyeTracker";
+<<<<<<< HEAD
 import { useGazeTelemetry } from "@/hooks/useGazeTelemetry";
+=======
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
 
 type SessionStep = "exercise-selection" | "instructions" | "setup" | "active" | "summary";
 type TherapyMode = "mobile" | "device";
@@ -101,6 +104,7 @@ export default function TherapySession() {
   const [sessionNumber, setSessionNumber] = useState(1);
   const [therapyStatus, setTherapyStatus] = useState<TherapyStatus>("Not Started");
   const [gazeFrame, setGazeFrame] = useState<EyeTrackingFrame | null>(null);
+<<<<<<< HEAD
 
   // Live Hardware Eye Telemetry Stream
   const { gaze: hardwareGaze, metrics: hwMetrics, isConnected: isHardwareConnected } = useGazeTelemetry("default_session");
@@ -119,6 +123,8 @@ export default function TherapySession() {
       });
     }
   }, [hardwareGaze, isHardwareConnected]);
+=======
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
   const [completionPercentage, setCompletionPercentage] = useState(0);
   const [therapistNotes, setTherapistNotes] = useState("");
   const [saveReady, setSaveReady] = useState(false);
@@ -332,6 +338,7 @@ export default function TherapySession() {
         </div>
 
         <div className="flex items-center gap-3">
+<<<<<<< HEAD
             {/* Live Hardware Telemetry Badge */}
             <div
               className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 border ${
@@ -349,6 +356,9 @@ export default function TherapySession() {
             </div>
 
             {/* Pediatric Mode Toggle Button */}
+=======
+          {/* Pediatric Kid Mode Switch */}
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
           <div className="flex items-center gap-1.5 bg-muted/60 p-1 rounded-2xl border border-white/10">
             <button
               onClick={() => setPediatricMode(!pediatricMode)}

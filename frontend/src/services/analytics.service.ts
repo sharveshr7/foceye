@@ -1,6 +1,9 @@
 import { apiClient } from "./api-client";
+<<<<<<< HEAD
 import { db, collection, getDocs, query, where } from "@/lib/firebase";
 import { authService } from "./auth.service";
+=======
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
 
 export interface DashboardSummary {
   vision_score: number;
@@ -9,8 +12,11 @@ export interface DashboardSummary {
   daily_target_minutes: number;
   next_milestone_title: string;
   next_milestone_sessions_left: number;
+<<<<<<< HEAD
   total_patients: number;
   total_sessions: number;
+=======
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
 }
 
 export interface AnalyticsTrend {
@@ -19,6 +25,7 @@ export interface AnalyticsTrend {
   total_sessions_completed: number;
 }
 
+<<<<<<< HEAD
 export const analyticsService = {
   getDashboardSummary: async (): Promise<DashboardSummary> => {
     const hospitalId = authService.getCurrentHospitalId();
@@ -145,5 +152,48 @@ export const analyticsService = {
       monthly_avg_accuracy: 85,
       total_sessions_completed: 0,
     };
+=======
+const defaultSummary: DashboardSummary = {
+  vision_score: 86,
+  vision_score_change_pct: 12.4,
+  daily_progress_minutes: 25,
+  daily_target_minutes: 30,
+  next_milestone_title: "Binocular Alignment Level 2",
+  next_milestone_sessions_left: 3,
+};
+
+const defaultTrends: AnalyticsTrend = {
+  weekly_trends: [
+    { label: "Mon", score: 82, minutes: 20 },
+    { label: "Tue", score: 85, minutes: 25 },
+    { label: "Wed", score: 84, minutes: 20 },
+    { label: "Thu", score: 88, minutes: 30 },
+    { label: "Fri", score: 91, minutes: 25 },
+    { label: "Sat", score: 89, minutes: 15 },
+    { label: "Sun", score: 92, minutes: 30 },
+  ],
+  monthly_avg_accuracy: 88.5,
+  total_sessions_completed: 48,
+};
+
+export const analyticsService = {
+  getDashboardSummary: async (): Promise<DashboardSummary> => {
+    try {
+      const res = await apiClient.get<DashboardSummary>("/analytics/dashboard-summary");
+      if (res && res.vision_score) return res;
+    } catch {
+      // Offline fallback
+    }
+    return defaultSummary;
+  },
+  getTrends: async (patientId?: string): Promise<AnalyticsTrend> => {
+    try {
+      const res = await apiClient.get<AnalyticsTrend>(patientId ? `/patients/${patientId}/analytics` : "/analytics/trends");
+      if (res && res.weekly_trends) return res;
+    } catch {
+      // Offline fallback
+    }
+    return defaultTrends;
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
   },
 };

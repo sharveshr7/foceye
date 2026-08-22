@@ -8,8 +8,11 @@ import { analyticsService, DashboardSummary } from "@/services/analytics.service
 import { therapyService } from "@/services/therapy.service";
 import { therapyExercises, TherapyExercise } from "../lib/therapies";
 
+<<<<<<< HEAD
 import { authService } from "@/services/auth.service";
 
+=======
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
 type Exercise = { id: string; title: string; desc: string; color: "teal" | "purple" | "blue" };
 
 const fadeUp = {
@@ -25,8 +28,11 @@ export default function Dashboard() {
   const [summary, setSummary] = useState<DashboardSummary>();
   const [recommended, setRecommended] = useState<Exercise[]>([]);
   const [error, setError] = useState("");
+<<<<<<< HEAD
   const hospitalName = authService.getCurrentHospitalName();
   const hospitalId = authService.getCurrentHospitalId();
+=======
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
   const startClinicalSession = () => navigate(selectedPatient ? "/mode-selection" : "/patients");
 
   useEffect(() => {
@@ -38,6 +44,7 @@ export default function Dashboard() {
 
   return (
     <motion.div {...fadeUp} className="space-y-8">
+<<<<<<< HEAD
       <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <span className="text-xs font-bold uppercase tracking-widest text-primary bg-primary/10 px-3 py-1 rounded-full">
@@ -46,6 +53,11 @@ export default function Dashboard() {
           <h1 className="text-3xl font-extrabold text-foreground tracking-tight mt-2">Clinical Operations Dashboard</h1>
           <p className="text-muted-foreground text-sm">{selectedPatient ? `Selected patient: ${selectedPatient.firstName} ${selectedPatient.lastName} (${selectedPatient.id})` : "Select or enroll a patient to start a clinical assessment."}</p>
         </div>
+=======
+      <header>
+        <h1 className="text-3xl font-bold text-foreground">Hospital dashboard</h1>
+        <p className="text-muted-foreground">{selectedPatient ? `Selected patient: ${selectedPatient.firstName} ${selectedPatient.lastName} (${selectedPatient.id})` : "Select a patient to begin a clinical workflow."}</p>
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
       </header>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
 
@@ -71,7 +83,11 @@ export default function Dashboard() {
                 {summary?.daily_progress_minutes ?? "—"} / {summary?.daily_target_minutes ?? "—"} <span className="text-lg text-muted-foreground font-normal">min</span>
               </h2>
               <div className="w-full bg-muted h-2.5 rounded-full overflow-hidden">
+<<<<<<< HEAD
                 <div className="bg-secondary h-full rounded-full transition-all" style={{ width: `${summary && summary.daily_target_minutes ? Math.min(100, Math.round((summary.daily_progress_minutes / summary.daily_target_minutes) * 100)) : 0}%` }} />
+=======
+                <div className="bg-secondary h-full rounded-full transition-all" style={{ width: `${summary ? Math.min(100, summary.daily_progress_minutes / summary.daily_target_minutes * 100) : 0}%` }} />
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
               </div>
             </div>
 

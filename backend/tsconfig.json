@@ -10,7 +10,12 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
+<<<<<<< HEAD
     "sourceMap": true
+=======
+    "sourceMap": true,
+    "types": ["node"]
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
   },
   "include": ["src/**/*"],
   "exclude": ["node_modules", "dist"]

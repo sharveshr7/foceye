@@ -344,12 +344,21 @@ export default function Patients() {
                                   : "bg-primary/10 text-primary"
                               }`}
                             >
+<<<<<<< HEAD
                               {patient.firstName?.[0] || "P"}
                               {patient.lastName?.[0] || ""}
                             </div>
                             <div>
                               <span className="font-bold text-foreground block group-hover:text-primary transition-colors">
                                 {patient.firstName || "Patient"} {patient.lastName || ""}
+=======
+                              {patient.firstName[0]}
+                              {patient.lastName[0]}
+                            </div>
+                            <div>
+                              <span className="font-bold text-foreground block group-hover:text-primary transition-colors">
+                                {patient.firstName} {patient.lastName}
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
                               </span>
                               <span className="text-xs text-muted-foreground">
                                 {patient.id} · {patient.age} yrs · {patient.gender}

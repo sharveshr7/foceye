@@ -5,9 +5,12 @@ import helmet from "helmet";
 import morgan from "morgan";
 import { config } from "./config/env";
 import { errorHandler } from "./middleware/error.middleware";
+<<<<<<< HEAD
 import { authenticate } from "./middleware/auth.middleware";
 import { phiAuditMiddleware } from "./middleware/audit.middleware";
 import { globalLimiter, authLimiter, aiLimiter } from "./middleware/rate-limit.middleware";
+=======
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
 import { setupWebSocket } from "./websocket/server";
 
 import { authRouter } from "./routes/auth.routes";
@@ -26,8 +29,13 @@ const server = http.createServer(app);
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(
   cors({
+<<<<<<< HEAD
     origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
       // Allow requests with no origin (mobile apps, curl, Pi) or if origin is in whitelist
+=======
+    origin: (origin, callback) => {
+      // Allow requests with no origin (like mobile apps, curl, Pi) or if origin is in whitelist
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
       if (!origin || config.corsOrigins.includes(origin) || origin.includes("localhost") || origin.includes("127.0.0.1")) {
         return callback(null, true);
       }
@@ -40,7 +48,11 @@ app.use(morgan("dev"));
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
+<<<<<<< HEAD
 // Mount WebSocket Server on the same HTTP server with authenticated upgrade handshake
+=======
+// Mount WebSocket Server on the same HTTP server
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
 setupWebSocket(server);
 
 // Health Checks (Root, /health, /api/v1/health)
@@ -59,6 +71,7 @@ app.get("/", healthHandler);
 app.get("/health", healthHandler);
 app.get("/api/v1/health", healthHandler);
 
+<<<<<<< HEAD
 // 1. Apply Global Rate Limiter to all /api/v1 routes (100 req / 15 min)
 app.use("/api/v1", globalLimiter);
 
@@ -74,10 +87,16 @@ app.use(
   patientRouter
 );
 
+=======
+// Mount API Routes
+app.use("/api/v1/auth", authRouter);
+app.use("/api/v1/patients", patientRouter);
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
 app.use("/api/v1/therapy", therapyRouter);
 app.use("/api/v1/vision", visionRouter);
 app.use("/api/v1/calibration", calibrationRouter);
 app.use("/api/v1/analytics", analyticsRouter);
+<<<<<<< HEAD
 app.use("/api/v1/devices", deviceRouter);
 
 import { verifySecurityConfig } from "./scripts/verify-security-config";
@@ -88,6 +107,14 @@ app.use(errorHandler);
 // Execute Pre-Flight Security Validation Check
 verifySecurityConfig();
 
+=======
+app.use("/api/v1/ai", aiRouter);
+app.use("/api/v1/devices", deviceRouter);
+
+// Central Error Handler
+app.use(errorHandler);
+
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
 // Start Server
 const PORT = config.port;
 server.listen(PORT, () => {

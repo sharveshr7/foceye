@@ -15,6 +15,7 @@
         { "fieldPath": "patient_id", "order": "ASCENDING" },
         { "fieldPath": "timestamp", "order": "DESCENDING" }
       ]
+<<<<<<< HEAD
     },
     {
       "collectionGroup": "calibrations",
@@ -31,6 +32,8 @@
         { "fieldPath": "patient_id", "order": "ASCENDING" },
         { "fieldPath": "created_at", "order": "DESCENDING" }
       ]
+=======
+>>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
     }
   ],
   "fieldOverrides": []
