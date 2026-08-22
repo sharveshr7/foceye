@@ -29,7 +29,7 @@ export function verifySecurityConfig(): { passed: boolean; issues: string[] } {
   }
 
   // 3. Scan firestore.rules for Insecure Wildcard / Permissive Bypasses
-  const rulesPath = path.resolve(__dirname, "../../../firestore.rules");
+  const rulesPath = path.resolve(__dirname, "../../firestore.rules");
   if (fs.existsSync(rulesPath)) {
     const rulesContent = fs.readFileSync(rulesPath, "utf8");
 
