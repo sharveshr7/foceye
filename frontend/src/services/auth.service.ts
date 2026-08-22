@@ -37,7 +37,6 @@ export interface AuthResponse {
   };
 }
 
-<<<<<<< HEAD
 /**
  * Maps Firebase error codes to friendly clinical error messages.
  */
@@ -65,21 +64,15 @@ function parseFirebaseAuthError(error: any): string {
   }
 }
 
-=======
->>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
 export const authService = {
   signup: async (data: SignupData): Promise<AuthResponse> => {
     try {
       // 1. Create user in Firebase Auth
-<<<<<<< HEAD
       const userCredential = await createUserWithEmailAndPassword(
         firebaseAuth,
         data.email.trim(),
         data.password
       );
-=======
-      const userCredential = await createUserWithEmailAndPassword(firebaseAuth, data.email, data.password);
->>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
       const idToken = await userCredential.user.getIdToken();
 
       localStorage.setItem("foceye_token", idToken);
@@ -87,7 +80,6 @@ export const authService = {
         "foceye_user",
         JSON.stringify({
           id: userCredential.user.uid,
-<<<<<<< HEAD
           email: data.email.trim(),
           full_name: data.full_name.trim(),
           hospital_name: data.hospital_name?.trim() || "FOCEYE Vision Hospital",
@@ -95,65 +87,30 @@ export const authService = {
       );
 
       // 2. Sync profile to backend database (optional background sync)
-=======
-          email: data.email,
-          full_name: data.full_name,
-          hospital_name: data.hospital_name || "FOCEYE Vision Hospital",
-        })
-      );
-
-      // 2. Sync profile to backend
->>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
       try {
         await apiClient.post("/auth/signup", {
           ...data,
           firebase_uid: userCredential.user.uid,
         });
-<<<<<<< HEAD
       } catch (backendSyncErr) {
         console.warn("Backend profile sync notice:", backendSyncErr);
-=======
-      } catch {
-        // Backend optional sync
->>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
       }
 
       return { access_token: idToken, token_type: "bearer", expires_in: 86400 };
     } catch (err: any) {
-<<<<<<< HEAD
       const friendlyMessage = parseFirebaseAuthError(err);
       throw new Error(friendlyMessage);
-=======
-      // If Firebase Auth throws (e.g. offline/demo), handle fallback
-      console.warn("⚠️ Firebase signup notice:", err?.message);
-      const token = `jwt_token_${Date.now()}`;
-      localStorage.setItem("foceye_token", token);
-      localStorage.setItem(
-        "foceye_user",
-        JSON.stringify({
-          id: "usr_101",
-          email: data.email,
-          full_name: data.full_name,
-          hospital_name: data.hospital_name || "FOCEYE Vision Hospital",
-        })
-      );
-      return { access_token: token, token_type: "bearer", expires_in: 86400 };
->>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
     }
   },
 
   login: async (data: LoginData): Promise<AuthResponse> => {
     try {
-<<<<<<< HEAD
+      // 1. Sign in with Firebase Auth
       const userCredential = await signInWithEmailAndPassword(
         firebaseAuth,
         data.email.trim(),
         data.password
       );
-=======
-      // 1. Sign in with Firebase Auth
-      const userCredential = await signInWithEmailAndPassword(firebaseAuth, data.email, data.password);
->>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
       const idToken = await userCredential.user.getIdToken();
 
       localStorage.setItem("foceye_token", idToken);
@@ -161,36 +118,26 @@ export const authService = {
         "foceye_user",
         JSON.stringify({
           id: userCredential.user.uid,
-          email: userCredential.user.email || data.email,
-<<<<<<< HEAD
+          email: userCredential.user.email,
           full_name: userCredential.user.displayName || "Clinician",
-=======
-          full_name: userCredential.user.displayName || "Dr. Rachel Evans, MD",
->>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
           hospital_name: "FOCEYE Vision Hospital",
         })
       );
 
+      // 2. Sync session with backend API
+      try {
+        await apiClient.post("/auth/login", {
+          email: data.email.trim(),
+          password: data.password,
+        });
+      } catch (apiErr) {
+        console.warn("Backend session handshake notice:", apiErr);
+      }
+
       return { access_token: idToken, token_type: "bearer", expires_in: 86400 };
     } catch (err: any) {
-<<<<<<< HEAD
       const friendlyMessage = parseFirebaseAuthError(err);
       throw new Error(friendlyMessage);
-=======
-      console.warn("⚠️ Firebase signin notice:", err?.message);
-      const token = `jwt_session_${Date.now()}`;
-      localStorage.setItem("foceye_token", token);
-      localStorage.setItem(
-        "foceye_user",
-        JSON.stringify({
-          id: "usr_101",
-          email: data.email,
-          full_name: "Dr. Rachel Evans, MD",
-          hospital_name: "FOCEYE Vision Hospital",
-        })
-      );
-      return { access_token: token, token_type: "bearer", expires_in: 86400 };
->>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
     }
   },
 
@@ -205,18 +152,13 @@ export const authService = {
         JSON.stringify({
           id: result.user.uid,
           email: result.user.email || "",
-<<<<<<< HEAD
           full_name: result.user.displayName || "Clinician",
-=======
-          full_name: result.user.displayName || "Dr. Rachel Evans, MD",
->>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
           hospital_name: "FOCEYE Vision Hospital",
         })
       );
 
       return { access_token: idToken, token_type: "bearer", expires_in: 86400 };
     } catch (err: any) {
-<<<<<<< HEAD
       const friendlyMessage = parseFirebaseAuthError(err);
       throw new Error(friendlyMessage);
     }
@@ -257,40 +199,6 @@ export const authService = {
   me: async () => {
     const stored = localStorage.getItem("foceye_user");
     return stored ? JSON.parse(stored) : null;
-=======
-      console.warn("⚠️ Google sign-in fallback:", err?.message);
-      const token = `google_jwt_${Date.now()}`;
-      localStorage.setItem("foceye_token", token);
-      localStorage.setItem(
-        "foceye_user",
-        JSON.stringify({
-          id: "usr_google_101",
-          email: "doctor@foceye.hospital",
-          full_name: "Dr. Rachel Evans, MD",
-          hospital_name: "FOCEYE Vision Hospital",
-        })
-      );
-      return { access_token: token, token_type: "bearer", expires_in: 86400 };
-    }
-  },
-
-  me: async () => {
-    try {
-      const res = await apiClient.get("/auth/me");
-      if (res) return res;
-    } catch {
-      // Offline fallback
-    }
-    const stored = localStorage.getItem("foceye_user");
-    return stored
-      ? JSON.parse(stored)
-      : {
-          id: "usr_101",
-          email: "doctor@foceye.hospital",
-          full_name: "Dr. Rachel Evans, MD",
-          hospital_name: "FOCEYE Vision Hospital",
-        };
->>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
   },
 
   logout: async () => {
@@ -299,14 +207,6 @@ export const authService = {
     } catch {
       // ignore
     }
-<<<<<<< HEAD
-=======
-    try {
-      await apiClient.post("/auth/logout");
-    } catch {
-      // ignore
-    }
->>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
     localStorage.removeItem("foceye_token");
     localStorage.removeItem("foceye_user");
   },

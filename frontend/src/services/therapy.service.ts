@@ -1,5 +1,4 @@
 import { apiClient } from './api-client';
-<<<<<<< HEAD
 import { db, collection, addDoc, getDocs, query, where } from "@/lib/firebase";
 import { authService } from "./auth.service";
 
@@ -34,7 +33,14 @@ export const therapyService = {
       createdAt: new Date().toISOString(),
     };
 
-    // 1. Save to Cloud Firestore
+    // 1. Sync to backend API
+    try {
+      await apiClient.post('/therapy/sessions', payload);
+    } catch (apiErr) {
+      console.warn("Backend therapy session sync notice:", apiErr);
+    }
+
+    // 2. Save to Cloud Firestore
     try {
       const colRef = collection(db, COLLECTION_NAME);
       await addDoc(colRef, payload);
@@ -42,53 +48,27 @@ export const therapyService = {
       console.warn("Firestore therapy session save notice:", err);
     }
 
-    // 2. Local cache fallback
+    // 3. Local cache fallback
     try {
       const existingRaw = localStorage.getItem(STORAGE_KEY);
       const list = existingRaw ? JSON.parse(existingRaw) : [];
       list.unshift({ ...payload, id: `SES-${Date.now()}` });
       localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 50)));
-=======
-
-export interface TherapySessionData {
-  id?: string;
-  gameId: string;
-  accuracy: number;
-  blinks: number;
-  duration: number;
-  mode: 'mobile' | 'device';
-  timestamp: string;
-}
-
-const STORAGE_KEY = 'foceye_therapy_sessions';
-
-export const therapyService = {
-  saveSession: async (sessionData: TherapySessionData) => {
-    try {
-      const existingRaw = localStorage.getItem(STORAGE_KEY);
-      const list = existingRaw ? JSON.parse(existingRaw) : [];
-      list.unshift({ ...sessionData, id: `SES-${Date.now()}` });
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
->>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
     } catch {
       // ignore
     }
 
-<<<<<<< HEAD
-    // 3. Sync to backend API
-    try {
-      return await apiClient.post('/therapy/sessions', payload);
-=======
-    try {
-      return await apiClient.post('/therapy/sessions', sessionData);
->>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
-    } catch {
-      return { success: true, local: true };
-    }
+    return { success: true };
   },
 
-<<<<<<< HEAD
   getHistory: async (patientId?: string): Promise<TherapySessionData[]> => {
+    // 1. Try backend API first
+    try {
+      const res = await apiClient.get<TherapySessionData[]>('/therapy/sessions/history');
+      if (Array.isArray(res) && res.length > 0) return res;
+    } catch {}
+
+    // 2. Query Firestore
     const hospitalId = authService.getCurrentHospitalId();
     try {
       const colRef = collection(db, COLLECTION_NAME);
@@ -113,31 +93,12 @@ export const therapyService = {
       console.warn("Firestore session fetch error:", err);
     }
 
-    try {
-      const res = await apiClient.get<TherapySessionData[]>('/therapy/sessions/history');
-      if (Array.isArray(res) && res.length > 0) return res;
-    } catch {}
-
+    // 3. Local storage fallback
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) return JSON.parse(raw);
     } catch {}
 
-=======
-  getHistory: async (): Promise<TherapySessionData[]> => {
-    try {
-      const res = await apiClient.get<TherapySessionData[]>('/therapy/sessions/history');
-      if (Array.isArray(res) && res.length > 0) return res;
-    } catch {
-      // fallback
-    }
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return JSON.parse(raw);
-    } catch {
-      // fallback
-    }
->>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
     return [];
   },
 

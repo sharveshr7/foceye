@@ -17,44 +17,16 @@ import {
   Stethoscope,
   Info,
   Sliders,
-<<<<<<< HEAD
   FileText,
   Loader2,
-=======
->>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { usePatient } from "@/contexts/PatientContext";
 import { aiService, type AIInsight, type AIDiagnosisAndPlan } from "@/services/ai.service";
 import { AIAnalyticsModal } from "@/components/ai/AIAnalyticsModal";
-<<<<<<< HEAD
 import { ClinicalDisclaimerBanner } from "@/components/ui/ClinicalDisclaimerBanner";
 import { ClinicalSummaryReportModal } from "@/components/reports/ClinicalSummaryReportModal";
-=======
-
-interface PrescribedExercise {
-  gameId: string;
-  title: string;
-  category: string;
-  durationSeconds: number;
-  targetSpeed: number;
-  frequencyPerWeek: number;
-  clinicalRationale: string;
-}
-
-interface DiagnosisResult {
-  suspectedVisualProblem: string;
-  severity: "Mild" | "Moderate" | "Severe";
-  confidenceScore: number;
-  clinicalFindings: string;
-  prescribedPlan: PrescribedExercise[];
-  primaryExerciseId: string;
-  suggestedFollowUpWeeks: number;
-  prognosis?: string;
-  precautions?: string[];
-}
->>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
 
 export default function AIInsights() {
   const navigate = useNavigate();
@@ -62,7 +34,6 @@ export default function AIInsights() {
   const { selectedPatient } = usePatient();
 
   const [insight, setInsight] = useState<AIInsight | null>(null);
-<<<<<<< HEAD
   const [diagnosis, setDiagnosis] = useState<AIDiagnosisAndPlan | null>(null);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -121,7 +92,7 @@ export default function AIInsights() {
         }
 
         // 3. Load Clinical Recovery Insights
-        const data = await aiService.getInsights(selectedPatient?.id || "PAT-1001");
+        const data = await aiService.getInsights();
         if (isMounted) {
           setInsight(data);
         }
@@ -139,42 +110,6 @@ export default function AIInsights() {
     return () => {
       isMounted = false;
     };
-=======
-  const [diagnosis, setDiagnosis] = useState<DiagnosisResult | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [activePlanEdits, setActivePlanEdits] = useState<Record<string, { duration: number; speed: number }>>({});
-
-  useEffect(() => {
-    // 1. Check if location state has freshly generated diagnosis
-    if (location.state?.diagnosis) {
-      const diag = location.state.diagnosis as DiagnosisResult;
-      setDiagnosis(diag);
-
-      // Initialize customizable parameter state
-      const initialEdits: Record<string, { duration: number; speed: number }> = {};
-      diag.prescribedPlan.forEach((p) => {
-        initialEdits[p.gameId] = {
-          duration: Math.round(p.durationSeconds / 60),
-          speed: p.targetSpeed,
-        };
-      });
-      setActivePlanEdits(initialEdits);
-    }
-
-    // 2. Fetch AI Insights
-    const fetchInsight = async () => {
-      try {
-        const data = await aiService.getInsights(selectedPatient?.id || "PAT-1001");
-        setInsight(data);
-      } catch (err) {
-        console.error("Failed to load AI Insights:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchInsight();
->>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
   }, [selectedPatient, location.state]);
 
   const handleStartPrescribedTherapy = (overrideGameId?: string) => {
@@ -203,16 +138,11 @@ export default function AIInsights() {
             </span>
           </div>
           <h1 className="text-3xl font-bold text-foreground">FOCEYE AI Diagnostics & Clinical Plan</h1>
-<<<<<<< HEAD
           <p className="text-muted-foreground mt-1 text-sm">
-=======
-          <p className="text-muted-foreground mt-1">
->>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
             Deep-learning ophthalmic analysis and tailored neuro-visual rehabilitation prescriptions powered by Gemini 1.5.
           </p>
         </div>
 
-<<<<<<< HEAD
         <div className="flex items-center gap-3 flex-wrap">
           <button
             onClick={() => setIsReportModalOpen(true)}
@@ -231,36 +161,19 @@ export default function AIInsights() {
           <button
             onClick={() => navigate("/vision-test")}
             className="px-4 py-2.5 bg-muted hover:bg-muted/80 text-foreground text-xs font-semibold rounded-xl border border-border transition-colors cursor-pointer"
-=======
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => setIsModalOpen(true)}
-            className="px-4 py-2.5 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 text-xs font-bold rounded-xl flex items-center gap-1.5 transition-colors"
-          >
-            <Activity size={14} /> Deep-Dive Analytics Modal
-          </button>
-          <button
-            onClick={() => navigate("/vision-test")}
-            className="px-4 py-2.5 bg-muted hover:bg-muted/80 text-foreground text-xs font-semibold rounded-xl border border-border transition-colors"
->>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
           >
             New Vision Test
           </button>
           <button
             onClick={() => handleStartPrescribedTherapy()}
-<<<<<<< HEAD
             disabled={!diagnosis}
             className="px-6 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold rounded-xl shadow-lg shadow-primary/20 flex items-center gap-2 transition-all hover:scale-105 cursor-pointer disabled:opacity-50"
-=======
-            className="px-6 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold rounded-xl shadow-lg shadow-primary/20 flex items-center gap-2 transition-all hover:scale-105"
->>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
           >
             <Play size={14} fill="currentColor" /> Start Prescribed Therapy
           </button>
         </div>
       </header>
 
-<<<<<<< HEAD
       {/* Mandatory Clinical Decision Support System (CDSS) Disclaimer Banner */}
       <ClinicalDisclaimerBanner variant="banner" />
 
@@ -275,8 +188,6 @@ export default function AIInsights() {
         </div>
       )}
 
-=======
->>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
       {/* Main Diagnosis Card */}
       {diagnosis && (
         <motion.div
@@ -290,12 +201,9 @@ export default function AIInsights() {
                 <span className="px-3 py-1 bg-red-500/10 text-red-500 border border-red-500/20 text-xs font-bold rounded-full uppercase tracking-wider">
                   Suspected Problem: {diagnosis.severity}
                 </span>
-<<<<<<< HEAD
                 <span className="px-2.5 py-1 bg-primary/10 text-primary border border-primary/20 text-xs font-mono font-bold rounded-full">
                   ICD-10: {diagnosis.icd10Code || "H51.11"}
                 </span>
-=======
->>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
                 <span className="px-3 py-1 bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 text-xs font-bold rounded-full">
                   AI Confidence: {diagnosis.confidenceScore}%
                 </span>
@@ -311,7 +219,6 @@ export default function AIInsights() {
             </div>
           </div>
 
-<<<<<<< HEAD
           {/* Telemetry Metric Evaluation Breakdown Table */}
           {diagnosis.telemetryMetricEvaluation && (
             <div className="bg-card/90 rounded-2xl border border-border/80 overflow-hidden shadow-sm">
@@ -397,8 +304,6 @@ export default function AIInsights() {
             </div>
           )}
 
-=======
->>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="md:col-span-2 bg-muted/40 p-4 rounded-2xl border border-border/80 space-y-1.5">
               <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
@@ -439,19 +344,11 @@ export default function AIInsights() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-<<<<<<< HEAD
               {diagnosis.prescribedPlan?.map((plan) => {
                 const isPrimary = plan.gameId === diagnosis.primaryExerciseId;
                 const edits = activePlanEdits[plan.gameId] || {
                   duration: Math.round((plan.durationSeconds || 300) / 60),
                   speed: plan.targetSpeed || 1.0,
-=======
-              {diagnosis.prescribedPlan.map((plan) => {
-                const isPrimary = plan.gameId === diagnosis.primaryExerciseId;
-                const edits = activePlanEdits[plan.gameId] || {
-                  duration: Math.round(plan.durationSeconds / 60),
-                  speed: plan.targetSpeed,
->>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
                 };
 
                 return (
@@ -478,7 +375,6 @@ export default function AIInsights() {
                       </div>
                       <h4 className="font-bold text-foreground text-lg">{plan.title}</h4>
                       <p className="text-xs text-muted-foreground leading-relaxed">{plan.clinicalRationale}</p>
-<<<<<<< HEAD
 
                       {plan.executionGuidelines && plan.executionGuidelines.length > 0 && (
                         <div className="bg-muted/40 p-2.5 rounded-xl border border-border/50 space-y-1 text-[11px] text-muted-foreground">
@@ -490,8 +386,6 @@ export default function AIInsights() {
                           </ul>
                         </div>
                       )}
-=======
->>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
                     </div>
 
                     {/* Interactive Parameter Sliders */}
@@ -543,11 +437,7 @@ export default function AIInsights() {
                         </span>
                         <button
                           onClick={() => handleStartPrescribedTherapy(plan.gameId)}
-<<<<<<< HEAD
                           className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-=======
-                          className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
->>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
                             isPrimary
                               ? "bg-primary text-primary-foreground shadow-sm hover:scale-105"
                               : "bg-muted text-foreground hover:bg-muted/80"
@@ -564,7 +454,6 @@ export default function AIInsights() {
           </div>
 
           {/* Clinician Approval Authorization */}
-<<<<<<< HEAD
           <div className="space-y-3">
             <div className="p-5 bg-card/80 border border-primary/40 rounded-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
               <div className="flex items-center gap-3">
@@ -587,27 +476,6 @@ export default function AIInsights() {
               </button>
             </div>
             <ClinicalDisclaimerBanner variant="compact" />
-=======
-          <div className="p-5 bg-card/80 border border-primary/40 rounded-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                <ShieldCheck size={22} />
-              </div>
-              <div>
-                <h4 className="font-bold text-foreground text-sm">Clinician Plan Authorization</h4>
-                <p className="text-xs text-muted-foreground">
-                  Prescription calibrated by FOCEYE AI (Gemini 1.5) and ready for immediate clinical execution.
-                </p>
-              </div>
-            </div>
-
-            <button
-              onClick={() => handleStartPrescribedTherapy()}
-              className="px-8 py-3.5 bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-sm rounded-2xl shadow-lg shadow-primary/25 transition-all hover:scale-105 flex items-center justify-center gap-2 cursor-pointer shrink-0"
-            >
-              <CheckCircle2 size={18} /> Approve & Launch Session
-            </button>
->>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
           </div>
         </motion.div>
       )}
@@ -636,17 +504,13 @@ export default function AIInsights() {
         </div>
       </div>
 
-<<<<<<< HEAD
       {/* Mandatory Regulatory Footer Disclaimer */}
       <ClinicalDisclaimerBanner variant="footer" className="mt-8" />
 
-=======
->>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
       {/* Deep-Dive Clinical Analytics Medium Modal */}
       <AIAnalyticsModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-<<<<<<< HEAD
         diagnosis={diagnosis}
         metrics={location.state?.assessmentScores}
         onStartTherapy={() => handleStartPrescribedTherapy()}
@@ -659,12 +523,6 @@ export default function AIInsights() {
         patient={selectedPatient}
         diagnosis={diagnosis}
       />
-=======
-        diagnosis={diagnosis as any}
-        metrics={location.state?.assessmentScores}
-        onStartTherapy={() => handleStartPrescribedTherapy()}
-      />
->>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
     </div>
   );
 }

@@ -65,11 +65,7 @@ export function MobileNav() {
         <div className="flex items-center gap-2">
           {selectedPatient && (
             <span className="text-[11px] font-bold px-2.5 py-1 bg-primary/10 text-primary rounded-full max-w-[120px] truncate">
-<<<<<<< HEAD
               {selectedPatient.firstName} {selectedPatient.lastName ? selectedPatient.lastName[0] + "." : ""}
-=======
-              {selectedPatient.firstName} {selectedPatient.lastName[0]}.
->>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
             </span>
           )}
           <button

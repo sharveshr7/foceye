@@ -215,11 +215,7 @@ export function AIAnalyticsModal({
                   FOCEYE AI calibrated exercises tailored to patient deficit and oculomotor velocity threshold:
                 </p>
                 <div className="space-y-3">
-<<<<<<< HEAD
                   {diagnosis.prescribedPlan?.map((ex, i) => (
-=======
-                  {diagnosis.prescribedPlan.map((ex, i) => (
->>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
                     <div
                       key={ex.gameId}
                       className="p-4 rounded-2xl bg-muted/40 border border-border flex items-center justify-between gap-4"

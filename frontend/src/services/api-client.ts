@@ -1,10 +1,17 @@
-/** Shared HTTP client for the deployed FastAPI API. Configure VITE_API_URL per environment. */
-const API_BASE_URL = (
+/**
+ * Shared HTTP API Client configured for the FOCEYE Production Backend.
+ * Base URL defaults to deployed Render backend: https://foceye-backend-uk5t.onrender.com/api/v1
+ */
+const RAW_API_URL = (
   import.meta.env.VITE_API_URL ||
   import.meta.env.VITE_API_BASE_URL ||
-  "https://foceye-backend.onrender.com"
+  "https://foceye-backend-uk5t.onrender.com/api/v1"
 ).replace(/\/$/, "");
-const API_PREFIX = "/api/v1";
+
+// Ensure API_BASE_URL ends with /api/v1
+export const API_BASE_URL = RAW_API_URL.endsWith("/api/v1")
+  ? RAW_API_URL
+  : `${RAW_API_URL}/api/v1`;
 
 export class ApiError extends Error {
   constructor(public status: number, message: string, public details?: unknown) {
@@ -26,16 +33,20 @@ class ApiClient {
     return headers;
   }
 
-  private async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
-    const url = endpoint.startsWith("http") ? endpoint : `${API_BASE_URL}${API_PREFIX}${endpoint}`;
+  public async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+    const normalizedEndpoint = endpoint.startsWith("/") ? endpoint : `/${endpoint}`;
+    const url = endpoint.startsWith("http")
+      ? endpoint
+      : `${API_BASE_URL}${normalizedEndpoint}`;
+
     const headers = this.getHeaders(options);
 
     let response: Response;
     try {
       response = await fetch(url, { ...options, headers });
     } catch (error) {
-      console.error("Fetch error:", error);
-      throw new ApiError(0, "Unable to reach the FOCEYE service. Check your network connection and API URL.");
+      console.warn(`[ApiClient] Network connection failed for ${url}:`, error);
+      throw new ApiError(0, "Unable to reach the FOCEYE service. Please check your network connection.");
     }
 
     if (response.status === 204) return undefined as T;
@@ -44,13 +55,18 @@ class ApiClient {
 
     if (!response.ok) {
       if (response.status === 401) {
-        localStorage.removeItem("foceye_token");
+        // Optional session expiration handling
         window.dispatchEvent(new Event("foceye:unauthorized"));
       }
 
-      const record = body && typeof body === "object" ? body as Record<string, unknown> : {};
-      const detail = record.detail ?? record.message;
-      const message = typeof detail === "string" ? detail : response.status === 422 ? "Please correct the highlighted form values." : `Request failed (${response.status}).`;
+      const record = body && typeof body === "object" ? (body as Record<string, unknown>) : {};
+      const detail = record.detail ?? record.message ?? record.error;
+      const message =
+        typeof detail === "string"
+          ? detail
+          : response.status === 422
+          ? "Please correct the highlighted form values."
+          : `Request failed with status ${response.status}.`;
 
       throw new ApiError(response.status, message, body);
     }
@@ -58,32 +74,46 @@ class ApiClient {
     return body as T;
   }
 
-  get<T>(endpoint: string) { return this.request<T>(endpoint); }
+  get<T>(endpoint: string) {
+    return this.request<T>(endpoint);
+  }
+
   post<T>(endpoint: string, data?: unknown) {
     return this.request<T>(endpoint, {
       method: "POST",
-      body: data === undefined ? undefined : data instanceof FormData ? data : JSON.stringify(data)
+      body: data === undefined ? undefined : data instanceof FormData ? data : JSON.stringify(data),
     });
   }
+
   put<T>(endpoint: string, data: unknown) {
     return this.request<T>(endpoint, {
       method: "PUT",
-      body: data instanceof FormData ? data : JSON.stringify(data)
+      body: data instanceof FormData ? data : JSON.stringify(data),
     });
   }
-  delete<T>(endpoint: string) { return this.request<T>(endpoint, { method: "DELETE" }); }
 
-  getWsUrl(endpoint: string): string {
-    const wsBase = (import.meta.env.VITE_WS_URL || "wss://foceye-backend.onrender.com/ws").replace(/\/$/, "");
-    const normalizedEndpoint = endpoint.startsWith("/") ? endpoint : `/${endpoint}`;
-    return `${wsBase}${normalizedEndpoint}`;
+  delete<T>(endpoint: string) {
+    return this.request<T>(endpoint, { method: "DELETE" });
+  }
+
+  getWsUrl(endpoint = ""): string {
+    const defaultWs = "wss://foceye-backend-uk5t.onrender.com/api/v1/ws/device";
+    const wsBase = (import.meta.env.VITE_WS_URL || defaultWs).replace(/\/$/, "");
+    if (!endpoint) return wsBase;
+    const normalized = endpoint.startsWith("/") ? endpoint : `/${endpoint}`;
+    return `${wsBase}${normalized}`;
+  }
+
+  async checkHealth(): Promise<{ status: string; service?: string } | null> {
+    try {
+      const rootUrl = API_BASE_URL.replace(/\/api\/v1$/, "");
+      const res = await fetch(`${rootUrl}/api/v1/health`);
+      if (res.ok) return await res.json();
+    } catch (err) {
+      console.warn("[ApiClient] Health check probe failed:", err);
+    }
+    return null;
   }
 }
 
 export const apiClient = new ApiClient();
-export const authService = {
-  signup: (data: { email: string; password: string; full_name: string; hospital_name?: string; hospital_registration_number?: string; hospital_type?: string; mobile_number?: string; city?: string; state?: string }) => apiClient.post("/auth/signup", data),
-  login: (data: { email: string; password: string }) => apiClient.post<{ access_token: string; token_type: string; expires_in: number }>("/auth/login", data),
-  me: () => apiClient.get("/auth/me"),
-  logout: () => apiClient.post("/auth/logout"),
-};

@@ -6,13 +6,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { usePatient } from "@/contexts/PatientContext";
 import { analyticsService, DashboardSummary } from "@/services/analytics.service";
 import { therapyService } from "@/services/therapy.service";
-import { therapyExercises, TherapyExercise } from "../lib/therapies";
-
-<<<<<<< HEAD
 import { authService } from "@/services/auth.service";
 
-=======
->>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
 type Exercise = { id: string; title: string; desc: string; color: "teal" | "purple" | "blue" };
 
 const fadeUp = {
@@ -28,11 +23,8 @@ export default function Dashboard() {
   const [summary, setSummary] = useState<DashboardSummary>();
   const [recommended, setRecommended] = useState<Exercise[]>([]);
   const [error, setError] = useState("");
-<<<<<<< HEAD
   const hospitalName = authService.getCurrentHospitalName();
   const hospitalId = authService.getCurrentHospitalId();
-=======
->>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
   const startClinicalSession = () => navigate(selectedPatient ? "/mode-selection" : "/patients");
 
   useEffect(() => {
@@ -44,7 +36,6 @@ export default function Dashboard() {
 
   return (
     <motion.div {...fadeUp} className="space-y-8">
-<<<<<<< HEAD
       <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <span className="text-xs font-bold uppercase tracking-widest text-primary bg-primary/10 px-3 py-1 rounded-full">
@@ -53,11 +44,6 @@ export default function Dashboard() {
           <h1 className="text-3xl font-extrabold text-foreground tracking-tight mt-2">Clinical Operations Dashboard</h1>
           <p className="text-muted-foreground text-sm">{selectedPatient ? `Selected patient: ${selectedPatient.firstName} ${selectedPatient.lastName} (${selectedPatient.id})` : "Select or enroll a patient to start a clinical assessment."}</p>
         </div>
-=======
-      <header>
-        <h1 className="text-3xl font-bold text-foreground">Hospital dashboard</h1>
-        <p className="text-muted-foreground">{selectedPatient ? `Selected patient: ${selectedPatient.firstName} ${selectedPatient.lastName} (${selectedPatient.id})` : "Select a patient to begin a clinical workflow."}</p>
->>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
       </header>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
 
@@ -83,11 +69,7 @@ export default function Dashboard() {
                 {summary?.daily_progress_minutes ?? "—"} / {summary?.daily_target_minutes ?? "—"} <span className="text-lg text-muted-foreground font-normal">min</span>
               </h2>
               <div className="w-full bg-muted h-2.5 rounded-full overflow-hidden">
-<<<<<<< HEAD
                 <div className="bg-secondary h-full rounded-full transition-all" style={{ width: `${summary && summary.daily_target_minutes ? Math.min(100, Math.round((summary.daily_progress_minutes / summary.daily_target_minutes) * 100)) : 0}%` }} />
-=======
-                <div className="bg-secondary h-full rounded-full transition-all" style={{ width: `${summary ? Math.min(100, summary.daily_progress_minutes / summary.daily_target_minutes * 100) : 0}%` }} />
->>>>>>> 82eff1bb2097fd62c86c871d58a357fdbe0a1265
               </div>
             </div>
 
@@ -138,33 +120,15 @@ export default function Dashboard() {
               { icon: Activity, title: "Focus Stability", desc: "Strengthen ciliary muscles", color: "primary" },
               { icon: Zap, title: "Reaction Speed", desc: "Improve visual response time", color: "accent" },
               { icon: Target, title: "Depth Perception", desc: "Enhance 3D spatial awareness", color: "primary" },
-            ]).map((game) => (
-              <div key={game.title} className={`card-soft flex gap-5 items-center border-l-4 ${
-                game.color === "secondary" ? "border-l-secondary" : game.color === "accent" ? "border-l-accent" : "border-l-primary"
-              }`}>
-                <div className={`w-14 h-14 rounded-2xl flex items-center justify-center ${
-                  game.color === "secondary" ? "bg-secondary/10 text-secondary" : game.color === "accent" ? "bg-accent/10 text-accent" : "bg-primary/10 text-primary"
-                }`}>
-                  <game.icon size={28} />
+            ]).map((item) => (
+              <div key={item.title} onClick={startClinicalSession} className="card-soft flex items-center gap-4 cursor-pointer hover:border-primary transition-colors">
+                <div className={`w-12 h-12 rounded-xl flex items-center justify-center bg-${item.color}/10 text-${item.color}`}>
+                  <item.icon size={24} />
                 </div>
-                <div className="flex-1">
-                  <h4 className="font-bold text-foreground">{game.title}</h4>
-                  <p className="text-sm text-muted-foreground">{game.desc}</p>
+                <div>
+                  <h4 className="font-bold text-foreground">{item.title}</h4>
+                  <p className="text-xs text-muted-foreground">{item.desc}</p>
                 </div>
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={startClinicalSession}
-                  className={`px-5 py-2 rounded-xl font-semibold text-sm shadow-sm transition-colors ${
-                    game.color === "secondary"
-                      ? "bg-secondary text-secondary-foreground"
-                      : game.color === "accent"
-                      ? "bg-accent text-accent-foreground"
-                      : "bg-primary text-primary-foreground"
-                  }`}
-                >
-                  Start
-                </motion.button>
               </div>
             ))
           )}
