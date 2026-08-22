@@ -89,7 +89,7 @@ export default function DeviceDashboard() {
             className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 border transition-all ${
               wsStatus === "CONNECTED"
                 ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/20"
-                : wsStatus === "RECONNECTING"
+                : wsStatus === "RECONNECTING" || wsStatus === "CONNECTING"
                 ? "bg-amber-500/10 text-amber-500 border-amber-500/20"
                 : "bg-destructive/10 text-destructive border-destructive/20"
             }`}
@@ -98,7 +98,7 @@ export default function DeviceDashboard() {
               className={`w-2 h-2 rounded-full ${
                 wsStatus === "CONNECTED"
                   ? "bg-emerald-500 animate-ping"
-                  : wsStatus === "RECONNECTING"
+                  : wsStatus === "RECONNECTING" || wsStatus === "CONNECTING"
                   ? "bg-amber-500 animate-pulse"
                   : "bg-destructive"
               }`}
@@ -107,6 +107,10 @@ export default function DeviceDashboard() {
               ? `CONNECTED (${metrics.fps} FPS)`
               : wsStatus === "RECONNECTING"
               ? "RECONNECTING..."
+              : wsStatus === "CONNECTING"
+              ? "CONNECTING..."
+              : wsStatus === "ERROR"
+              ? "CONNECTION ERROR"
               : "DISCONNECTED"}
           </div>
 

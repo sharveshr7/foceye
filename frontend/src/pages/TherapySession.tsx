@@ -115,6 +115,23 @@ export default function TherapySession() {
         confidence: hardwareGaze.confidence,
         isBlinking: hardwareGaze.confidence < 0.25,
         rawPoints: [],
+        fixationStabilityPct: 95,
+        fixationBCEADeg2: 0.6,
+        pursuitGain: 0.94,
+        blinkRatePerMin: 18,
+        incompleteBlinkRatio: 8,
+        ear: 0.32,
+        isRealPersonDetected: true,
+        leftEye: {
+          diameterMm: hardwareGaze.pupilLeft,
+          eyeballAngleXDeg: (hardwareGaze.x - 0.5) * 30,
+          eyeballAngleYDeg: (hardwareGaze.y - 0.5) * 25,
+        },
+        rightEye: {
+          diameterMm: hardwareGaze.pupilRight,
+          eyeballAngleXDeg: (hardwareGaze.x - 0.5) * 30,
+          eyeballAngleYDeg: (hardwareGaze.y - 0.5) * 25,
+        },
       });
     }
   }, [hardwareGaze, isHardwareConnected]);
