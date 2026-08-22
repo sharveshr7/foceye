@@ -1,0 +1,60 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Verify user is authenticated with a valid Firebase Auth session
+    function isAuthenticated() {
+      return request.auth != null && request.auth.uid != null;
+    }
+
+    // Patients Collection - Authenticated clinicians can read and write patient medical records
+    match /patients/{patientId} {
+      allow read, write: if isAuthenticated();
+
+      match /{subcollection=**} {
+        allow read, write: if isAuthenticated();
+      }
+    }
+
+    // Therapy Sessions Collection - Eye-tracking telemetry, heatmaps & exercise scores
+    match /therapy_sessions/{sessionId} {
+      allow read, create, update, delete: if isAuthenticated();
+
+      match /{subcollection=**} {
+        allow read, write: if isAuthenticated();
+      }
+    }
+
+    // Vision Tests Collection - 5-step precision visual assessments & acuity logs
+    match /vision_tests/{testId} {
+      allow read, create, update, delete: if isAuthenticated();
+
+      match /{subcollection=**} {
+        allow read, write: if isAuthenticated();
+      }
+    }
+
+    // Calibrations Collection - 9-point pupil calibration & gaze precision matrices
+    match /calibrations/{calibrationId} {
+      allow read, write: if isAuthenticated();
+
+      match /{subcollection=**} {
+        allow read, write: if isAuthenticated();
+      }
+    }
+
+    // AI Prescriptions & Diagnoses Collection - Dr. Iris / Gemini clinical regimens
+    match /patient_prescriptions/{prescriptionId} {
+      allow read, write: if isAuthenticated();
+
+      match /{subcollection=**} {
+        allow read, write: if isAuthenticated();
+      }
+    }
+
+    // Global Catch-all: Explicitly reject unmapped documents and unauthenticated traffic
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

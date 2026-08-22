@@ -7,8 +7,11 @@ WORKDIR /app
 COPY package*.json tsconfig.json ./
 RUN npm ci
 
-# Copy source files and build TypeScript
+# Copy source files and Firestore security rules
 COPY src/ ./src/
+COPY firestore.rules ./firestore.rules
+
+# Build TypeScript
 RUN npm run build
 
 # Production Runner Stage
@@ -20,9 +23,11 @@ ENV NODE_ENV=production
 ENV PORT=5001
 
 COPY package*.json ./
-RUN npm ci --only=production
+RUN npm ci --omit=dev
 
+# Copy compiled backend and Firestore security rules
 COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/firestore.rules ./firestore.rules
 
 EXPOSE 5001
 
